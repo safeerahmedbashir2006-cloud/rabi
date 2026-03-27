@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robina Private Journey</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg-1: #050913;
+      --bg-2: #0a1630;
+      --panel: rgba(255,255,255,0.08);
+      --panel-2: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.13);
+      --text: #f6fbff;
+      --muted: #cbd8ec;
+      --accent-1: #8fd4ff;
+      --accent-2: #d7abff;
+      --gold: #ffd98b;
+      --ok: #8ff0b2;
+      --danger: #ffb7b7;
+      --shadow: 0 30px 60px rgba(0,0,0,0.28);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(143,212,255,0.12), transparent 22%),
+        radial-gradient(circle at 85% 15%, rgba(215,171,255,0.14), transparent 28%),
+        radial-gradient(circle at 50% 85%, rgba(255,217,139,0.07), transparent 22%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .stars, .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #07101d;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: var(--shadow);
+    }
+
+    .btn, .btn-soft, .btn-line {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 20px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:hover, .btn-soft:hover, .btn-line:hover { transform: translateY(-1px); }
+
+    .btn {
+      color: #09111e;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+    }
+
+    .btn-soft {
+      color: white;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-line {
+      color: var(--gold);
+      background: rgba(255,217,139,0.06);
+      border: 1px solid rgba(255,217,139,0.24);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 {
+      font-size: 54px;
+      line-height: 1.03;
+      margin-bottom: 14px;
+      max-width: 760px;
+    }
+
+    h2 { font-size: 32px; margin-bottom: 8px; }
+    h3 { font-size: 24px; margin-bottom: 8px; }
+    h4 { font-size: 17px; margin-bottom: 8px; }
+
+    .lead, .muted {
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .hero-actions, .row-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: 16px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+
+    .stat, .soft-card, .dash-card, .status-card, .applicant-card, .rating-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .stat strong, .soft-card strong, .status-card strong, .dash-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #e1ecfb;
+      font-size: 13px;
+    }
+
+    .stat span, .dash-number {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: var(--gold);
+      background: rgba(255,217,139,0.08);
+      border: 1px solid rgba(255,217,139,0.22);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .error {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      color: var(--danger);
+      background: rgba(255,183,183,0.08);
+      border: 1px solid rgba(255,183,183,0.22);
+    }
+
+    .hidden { display: none !important; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.07);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(90deg, rgba(143,212,255,0.18), rgba(215,171,255,0.18));
+    }
+
+    .auth-pane { display: none; }
+    .auth-pane.active { display: block; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dce7f8;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      outline: none;
+      font-size: 15px;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    select {
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(255,255,255,0.9) 50%),
+        linear-gradient(135deg, rgba(255,255,255,0.9) 50%, transparent 50%);
+      background-position:
+        calc(100% - 20px) calc(50% - 3px),
+        calc(100% - 14px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 38px;
+    }
+
+    select option {
+      color: #0b1322;
+      background: #f5f9ff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(143,212,255,0.6);
+      box-shadow: 0 0 0 4px rgba(143,212,255,0.08);
+    }
+
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.52); }
+    textarea { min-height: 120px; resize: vertical; }
+
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 6px; }
+
+    .dashboard-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .tracking-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 14px;
+      flex-wrap: wrap;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .status-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .status-card.active-status {
+      border-color: rgba(143,212,255,0.5);
+      box-shadow: 0 0 0 3px rgba(143,212,255,0.08);
+    }
+
+    .status-card.done-status {
+      border-color: rgba(143,240,178,0.4);
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      margin-bottom: 10px;
+    }
+
+    .status-card.active-status .status-dot { background: var(--accent-1); }
+    .status-card.done-status .status-dot { background: var(--ok); }
+
+    .progress-box {
+      margin: 18px 0 24px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .bar {
+      height: 100%;
+      width: 16.66%;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    .step { display: none; }
+    .step.active { display: block; animation: fade 0.28s ease; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-app-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .top-app-line .title-box { max-width: 720px; }
+
+    .applicant-card {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .photo-preview {
+      width: 110px;
+      height: 110px;
+      border-radius: 24px;
+      object-fit: cover;
+      display: block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .photo-placeholder {
+      width: 110px;
+      height: 110px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px dashed rgba(255,255,255,0.18);
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      padding: 10px;
+    }
+
+    .rating-card input[type="range"] {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .range-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .range-value {
+      min-width: 42px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      font-weight: 800;
+    }
+
+    .heart-burst {
+      font-size: 18px;
+      min-height: 24px;
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    .signature-box {
+      min-height: 190px;
+      border-radius: 22px;
+      border: 2px dashed rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.05);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+      touch-action: none;
+    }
+
+    .signature-tools, .nav-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .summary-box {
+      margin-top: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 18px;
+      line-height: 1.75;
+    }
+
+    .processing-center, .result-center { text-align: center; }
+
+    .loader-ring {
+      width: 92px;
+      height: 92px;
+      margin: 18px auto 22px;
+      border-radius: 50%;
+      border: 8px solid rgba(255,255,255,0.1);
+      border-top-color: var(--accent-1);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .processing-seal {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,217,139,0.28);
+      color: var(--gold);
+      background: rgba(255,217,139,0.06);
+    }
+
+    .certificate {
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+      margin-top: 24px;
+      border-radius: 30px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at top right, rgba(255,255,255,0.08), transparent 28%),
+        linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: var(--shadow);
+    }
+
+    .certificate::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(255,217,139,0.18);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .certificate-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .seal-approved {
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--ok);
+      color: var(--ok);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .certificate-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .certificate-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .cert-item, .qr-box, .final-letter, .response-item {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .cert-item strong, .response-item strong {
+      display: block;
+      font-size: 13px;
+      color: #dce8f8;
+      margin-bottom: 6px;
+    }
+
+    .cert-side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mini-photo {
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .qr-grid {
+      width: 120px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+      margin-top: 10px;
+    }
+
+    .qr-grid span {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .qr-grid span.on { background: rgba(255,255,255,0.88); }
+
+    .gold-stamp {
+      display: inline-block;
+      margin-top: 18px;
+      transform: rotate(-6deg);
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 2px dashed rgba(255,217,139,0.45);
+      color: var(--gold);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .full-response-box {
+      margin-top: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 18px;
+    }
+
+    .response-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .response-item.long {
+      grid-column: 1 / -1;
+    }
+
+    .reveal-box {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .reveal-box.active { display: block; animation: fade 0.4s ease; }
+
+    .final-letter {
+      line-height: 1.85;
+      color: #eef5ff;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .certificate-grid, .dashboard-top, .grid-2, .grid-3, .grid-4, .field-grid, .status-flow, .certificate-details, .response-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 38px; }
+      .shell { padding: 16px; }
+      .panel { padding: 20px; }
+      .applicant-card { grid-template-columns: 1fr; }
+      .certificate-head { align-items: stretch; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { padding: 12px; }
+      .panel { padding: 16px; border-radius: 22px; }
+      h1 { font-size: 30px; }
+      h2 { font-size: 24px; }
+      h3 { font-size: 20px; }
+      .btn, .btn-soft, .btn-line { width: 100%; }
+      .hero-actions, .row-actions, .signature-tools, .nav-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .top-app-line { gap: 12px; }
+      .tracking-chip { font-size: 13px; padding: 10px 12px; }
+      .photo-preview, .photo-placeholder {
+        width: 96px;
+        height: 96px;
+        border-radius: 18px;
+      }
+      .certificate {
+        padding: 18px;
+        border-radius: 22px;
+      }
+      .certificate::after {
+        inset: 10px;
+        border-radius: 16px;
+      }
+      .mini-photo { max-width: 100%; }
+      .qr-grid { width: 100px; }
+      .response-item, .cert-item, .soft-card, .qr-box, .final-letter { padding: 12px; }
+      .progress-head { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="shell">
+    <div class="nav">
+      <div class="brand">
+        <div class="brand-badge">SV</div>
+        <div>Safeer Private Journey Office</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-soft" type="button" onclick="goToAuth()">Login / Create Account</button>
+      </div>
+    </div>
+
+    <section id="landingSection" class="section active">
+      <div class="hero">
+        <div class="panel">
+          <div class="eyebrow">Private Romantic Experience</div>
+          <h1>Robina Private Journey to Switzerland and Safeers Heart</h1>
+          <p class="lead">
+            This private fictional portal has been prepared especially for Robina Mahmood. It is designed like a premium travel application, but it is really a beautiful personal experience built with love.
+          </p>
+          <div class="hero-actions">
+            <button class="btn" type="button" onclick="goToAuth()">Start Application</button>
+            <button class="btn-soft" type="button" onclick="scrollToOverview()">View Overview</button>
+          </div>
+          <div class="note">
+            This website is fictional, romantic, and decorative only. It is not a real visa, not an official authority service, and not for real immigration use.
+          </div>
+        </div>
+
+        <div class="panel" id="overviewSection">
+          <div class="eyebrow">What makes this special</div>
+          <div class="grid-2">
+            <div class="stat"><strong>Tracking Number</strong><span>Included</span></div>
+            <div class="stat"><strong>Save Progress</strong><span>Enabled</span></div>
+            <div class="stat"><strong>Dashboard</strong><span>Included</span></div>
+            <div class="stat"><strong>Approval Certificate</strong><span>Luxury Style</span></div>
+          </div>
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="soft-card">
+              <h4>Applicant Photo Card</h4>
+              <p class="muted">As soon as she uploads a photo, it appears inside a premium applicant profile block.</p>
+            </div>
+            <div class="soft-card">
+              <h4>Emotional Final Reveal</h4>
+              <p class="muted">The ending includes a private letter style reveal just for Robina after the approval certificate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="authSection" class="section">
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" id="signupTab" type="button" onclick="switchAuth('signup')">Create Account</button>
+          <button class="tab" id="loginTab" type="button" onclick="switchAuth('login')">Login</button>
+        </div>
+
+        <div id="signupPane" class="auth-pane active">
+          <h2>Create your private account</h2>
+          <p class="muted">This version safely creates a demo account in this browser and prepares a sweet email draft instead of sending an automated real email.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label>Full Name</label>
+              <input id="signupName" type="text" placeholder="Enter full name" />
+            </div>
+            <div class="field">
+              <label>Email Address</label>
+              <input id="signupEmail" type="email" placeholder="Enter email address" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input id="signupPassword" type="password" placeholder="Create password" />
+            </div>
+            <div class="field">
+              <label>Confirm Password</label>
+              <input id="signupPasswordConfirm" type="password" placeholder="Confirm password" />
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn" type="button" onclick="generateVerificationCode()">Create Verification Code</button>
+            <button class="btn-soft" type="button" onclick="openEmailDraft()">Open Email Draft</button>
+            <button class="btn-soft" type="button" onclick="copyVerificationMessage()">Copy Message</button>
+          </div>
+          <div id="verificationPreview" class="note hidden"></div>
+          <div id="emailDraftNote" class="hint"></div>
+          <div class="field-grid" style="margin-top:14px;">
+            <div class="field">
+              <label>Verification Code</label>
+              <input id="signupCode" type="text" placeholder="Enter the code shown above" />
+            </div>
+          </div>
+          <button class="btn-line" type="button" onclick="createAccount()">Verify and Create Account</button>
+          <div id="authError" class="error"></div>
+        </div>
+
+        <div id="loginPane" class="auth-pane">
+          <h2>Welcome back</h2>
+          <p class="muted">Login continues the saved private journey from this browser.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label>Email Address</label>
+              <input id="loginEmail" type="email" placeholder="Enter email address" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input id="loginPassword" type="password" placeholder="Enter password" />
+            </div>
+          </div>
+          <button class="btn" type="button" onclick="login()">Login</button>
+          <div id="loginError" class="error"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="section">
+      <div class="panel">
+        <div class="dashboard-top">
+          <div>
+            <div class="eyebrow">Private Dashboard</div>
+            <h2 id="dashboardGreeting">Welcome back, Robina</h2>
+            <p class="muted">This page shows the saved status of the private journey application and lets you continue from where you stopped.</p>
+          </div>
+          <div class="tracking-chip">
+            <strong>Tracking:</strong> <span id="dashboardTracking">RB-LJ-000000</span>
+            <strong>Application No:</strong> <span id="dashboardApplicationNumber">APP-000000</span>
+            <strong>Visa No:</strong> <span id="dashboardVisaNumber">PENDING</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:20px;">
+          <div class="dash-card"><strong>Completion</strong><div class="dash-number" id="completionNumber">0%</div></div>
+          <div class="dash-card"><strong>Current Step</strong><div class="dash-number" id="currentStepLabel">Step 1</div></div>
+          <div class="dash-card"><strong>Status</strong><div class="dash-number" id="currentStatusLabel">Draft</div></div>
+        </div>
+
+        <div class="status-flow" id="statusFlow" style="margin-top:18px;"></div>
+
+        <div class="row-actions" style="margin-top:22px;">
+          <button class="btn" type="button" onclick="openApplication()">Continue Application</button>
+          <button class="btn-soft" type="button" onclick="resetProgress(false)">Reset Saved Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="applicationSection" class="section">
+      <div class="panel">
+        <div class="top-app-line">
+          <div class="tracking-chip" style="margin-bottom:12px;"><strong>Issuing Office:</strong> Safeer Private Journey Office</div>
+          <div class="title-box">
+            <div class="eyebrow">Private Journey Application File</div>
+            <h2>Private Journey Application from Pakistan to Switzerland for Robina Mahmood</h2>
+            <p class="muted">Complete each section carefully. This fictional private application is styled like a premium official file while remaining purely romantic and decorative.</p>
+          </div>
+          <div class="tracking-chip">
+            <strong>Tracking Number:</strong> <span id="applicationTracking">RB-LJ-000000</span>
+            <strong>Application No:</strong> <span id="applicationNumberDisplay">APP-000000</span>
+          </div>
+        </div>
+
+        <div class="applicant-card" style="margin-bottom:20px;">
+          <div>
+            <img id="applicantPhoto" class="photo-preview hidden" alt="Applicant photo preview" />
+            <div id="photoPlaceholder" class="photo-placeholder">Applicant photo preview will appear here</div>
+          </div>
+          <div>
+            <h3 id="applicantNameHeading">Applicant Profile</h3>
+            <div class="muted" id="applicantProfileText">No applicant details yet. Upload a photo and begin the form to build the profile card.</div>
+            <div style="margin-top:12px;">
+              <span class="pill" id="pillCountry">Destination: Switzerland</span>
+              <span class="pill" id="pillStatus">Status: Draft</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-head">
+            <span id="stepCounter">Step 1 of 6</span>
+            <span id="stepTitleMini">Personal Details</span>
+          </div>
+          <div class="progress"><div class="bar" id="progressBar"></div></div>
+        </div>
+
+        <form id="journeyForm">
+          <section class="step active" data-step="0">
+            <h3>Personal Details</h3>
+            <p class="muted">Provide the applicant information in English.</p>
+            <div class="field-grid">
+              <div class="field"><label>First Name as in passport</label><input name="firstName" type="text" required /></div>
+              <div class="field"><label>Last Name</label><input name="lastName" type="text" required /></div>
+              <div class="field"><label>Upload Photo</label><input name="photo" id="photoInput" type="file" accept="image/*" /></div>
+              <div class="field"><label>Date of Birth</label><input name="dob" type="date" required /></div>
+              <div class="field"><label>Place of Birth</label><input name="birthPlace" type="text" required /></div>
+              <div class="field"><label>Nationality</label><input name="nationality" type="text" required /></div>
+              <div class="field"><label>Gender</label>
+                <select name="gender" required>
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field"><label>Marital Status</label>
+                <select name="maritalStatus" required>
+                  <option value="">Select</option>
+                  <option>Single</option>
+                  <option>Married</option>
+                  <option>Engaged</option>
+                  <option>In Love</option>
+                </select>
+              </div>
+              <div class="field"><label>Father Name</label><input name="fatherName" type="text" /></div>
+              <div class="field"><label>Mother Name</label><input name="motherName" type="text" /></div>
+            </div>
+          </section>
+
+          <section class="step" data-step="1">
+            <h3>Contact and Address</h3>
+            <p class="muted">Provide the current residential and contact details.</p>
+            <div class="field-grid">
+              <div class="field full"><label>Current Residential Address</label><textarea name="address" required></textarea></div>
+              <div class="field"><label>Phone Number</label><input name="phone" type="text" required /></div>
+              <div class="field"><label>Email Address</label><input name="email" type="email" required /></div>
+            </div>
+          </section>
+
+          <section class="step" data-step="2">
+            <h3>Occupation and Education</h3>
+            <p class="muted">Add work, school, university, or financial details.</p>
+            <div class="field-grid">
+              <div class="field"><label>Current Occupation</label><input name="occupation" type="text" required /></div>
+              <div class="field"><label>Employer or School or University</label><input name="institution" type="text" required /></div>
+              <div class="field full"><label>Employer or School Address</label><textarea name="institutionAddress" required></textarea></div>
+              <div class="field"><label>Monthly Income</label><input name="income" type="text" placeholder="Optional" /></div>
+            </div>
+          </section>
+
+          <section class="step" data-step="3">
+            <h3>Journey Plan and Personal Declarations</h3>
+            <p class="muted">State the intended journey plan and declarations.</p>
+            <div class="field-grid">
+              <div class="field"><label>Purpose of Travel</label>
+                <select name="purpose" required>
+                  <option value="">Select</option>
+                  <option>Tourism</option>
+                  <option>Visit</option>
+                  <option>Study</option>
+                  <option>Love Mission</option>
+                </select>
+              </div>
+              <div class="field"><label>Destination Country</label><input name="destination" type="text" value="Switzerland" required /></div>
+              <div class="field"><label>Date of Entry</label><input name="entryDate" type="date" required /></div>
+              <div class="field"><label>Date of Exit</label><input name="exitDate" type="date" required /></div>
+              <div class="field"><label>Intended Length of Stay</label><input name="stayLength" type="text" required /></div>
+              <div class="field"><label>Accommodation</label><input name="accommodation" type="text" placeholder="Hotel or host address" required /></div>
+              <div class="field"><label>Have you ever been deported</label><select name="deported" required><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+              <div class="field"><label>Do you have any criminal convictions</label><select name="criminal" required><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+              <div class="field"><label>Have you ever stayed illegally in any country</label><select name="illegalStay" required><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+              <div class="field"><label>Any health concerns to declare</label><select name="health" required><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+            </div>
+          </section>
+
+          <section class="step" data-step="4">
+            <h3>Questions About Safeer</h3>
+            <p class="muted">Rate each category from 1 to 10 and add a comment. The hearts react when the score gets high.</p>
+            <div class="grid-2">
+              <div class="rating-card">
+                <div class="range-head"><label for="careRating">How caring is Safeer</label><div class="range-value" id="careValue">5</div></div>
+                <input id="careRating" name="careRating" type="range" min="1" max="10" value="5" oninput="updateRange('care')" />
+                <div class="heart-burst" id="careHearts"></div>
+                <textarea name="careComment" placeholder="Comment" required></textarea>
+              </div>
+              <div class="rating-card">
+                <div class="range-head"><label for="looksRating">How handsome is Safeer</label><div class="range-value" id="looksValue">5</div></div>
+                <input id="looksRating" name="looksRating" type="range" min="1" max="10" value="5" oninput="updateRange('looks')" />
+                <div class="heart-burst" id="looksHearts"></div>
+                <textarea name="looksComment" placeholder="Comment" required></textarea>
+              </div>
+              <div class="rating-card">
+                <div class="range-head"><label for="trustRating">How much do you trust Safeer</label><div class="range-value" id="trustValue">5</div></div>
+                <input id="trustRating" name="trustRating" type="range" min="1" max="10" value="5" oninput="updateRange('trust')" />
+                <div class="heart-burst" id="trustHearts"></div>
+                <textarea name="trustComment" placeholder="Comment" required></textarea>
+              </div>
+              <div class="rating-card">
+                <div class="range-head"><label for="specialRating">How special is Safeer to you</label><div class="range-value" id="specialValue">5</div></div>
+                <input id="specialRating" name="specialRating" type="range" min="1" max="10" value="5" oninput="updateRange('special')" />
+                <div class="heart-burst" id="specialHearts"></div>
+                <textarea name="specialComment" placeholder="Comment" required></textarea>
+              </div>
+            </div>
+            <div class="field-grid" style="margin-top:16px;">
+              <div class="field full"><label>First memory of Safeer</label><textarea name="firstMemory" required></textarea></div>
+              <div class="field full"><label>What do you see in him</label><textarea name="whatSee" required></textarea></div>
+              <div class="field full"><label>Why do you love him</label><textarea name="whyLove" required></textarea></div>
+              <div class="field full"><label>What would your first 10 minutes with him look like</label><textarea name="firstTenMinutes" required></textarea></div>
+              <div class="field full"><label>What makes him different from everyone else</label><textarea name="different" required></textarea></div>
+            </div>
+          </section>
+
+          <section class="step" data-step="5">
+            <h3>Signature and Final Review</h3>
+            <p class="muted">Confirm place and date, add a signature, and review the complete file before final submission.</p>
+            <div class="field-grid">
+              <div class="field"><label>Place</label><input name="signPlace" type="text" required /></div>
+              <div class="field"><label>Date</label><input name="signDate" type="date" required /></div>
+              <div class="field full">
+                <label>Signature</label>
+                <div class="signature-box"><canvas id="signatureCanvas"></canvas></div>
+                <div class="signature-tools">
+                  <button class="btn-soft" type="button" onclick="clearSignature()">Clear Signature</button>
+                  <button class="btn-soft" type="button" onclick="insertTypedSignature()">Use Typed Name</button>
+                </div>
+                <div class="hint">Draw with mouse or finger. The signature is kept in this browser session.</div>
+              </div>
+              <div class="field full"><label>Additional Message</label><textarea name="finalMessage"></textarea></div>
+            </div>
+            <div class="summary-box" id="reviewBox">Your final application summary will appear here.</div>
+          </section>
+
+          <div class="nav-buttons">
+            <button class="btn-soft" type="button" id="backBtn" onclick="changeStep(-1)" style="visibility:hidden;">Back</button>
+            <div class="row-actions" style="margin-top:0;">
+              <button class="btn-soft" type="button" onclick="saveProgress(true)">Save Progress</button>
+              <button class="btn" type="button" id="nextBtn" onclick="changeStep(1)">Next</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="processingSection" class="section">
+      <div class="panel processing-center">
+        <div class="eyebrow">Application Processing</div>
+        <h2>Reviewing private journey file</h2>
+        <div class="loader-ring"></div>
+        <p class="muted" style="max-width:700px; margin:0 auto;">
+          The private Safeer Journey Office is reviewing emotional compatibility, applicant details, and final approval conditions.
+        </p>
+        <div class="processing-seal">Safeer Review Stage in Progress</div>
+      </div>
+    </section>
+
+    <section id="resultSection" class="section">
+      <div class="panel result-center">
+        <div class="eyebrow">Final Result</div>
+        <h2>Approval certificate ready</h2>
+        <p class="muted" style="max-width:720px; margin:0 auto;">
+          The following certificate is decorative and fictional. It is made only for this private romantic experience.
+        </p>
+
+        <div class="certificate" id="certificateBox"></div>
+
+        <div class="row-actions" style="justify-content:center; margin-top:18px;">
+          <button class="btn" type="button" onclick="window.print()">Save or Print</button>
+          <button class="btn-line" type="button" onclick="toggleFinalLetter()">Open Final Message</button>
+          <button class="btn-soft" type="button" onclick="returnToDashboard()">Back to Dashboard</button>
+        </div>
+
+        <div class="reveal-box" id="finalReveal">
+          <div class="final-letter" id="finalLetter"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_USER = 'robina_godmode_user';
+    const STORAGE_APP = 'robina_godmode_app';
+
+    const sections = {
+      landing: document.getElementById('landingSection'),
+      auth: document.getElementById('authSection'),
+      dashboard: document.getElementById('dashboardSection'),
+      application: document.getElementById('applicationSection'),
+      processing: document.getElementById('processingSection'),
+      result: document.getElementById('resultSection')
+    };
+
+    const signupTab = document.getElementById('signupTab');
+    const loginTab = document.getElementById('loginTab');
+    const signupPane = document.getElementById('signupPane');
+    const loginPane = document.getElementById('loginPane');
+    const authError = document.getElementById('authError');
+    const loginError = document.getElementById('loginError');
+    const verificationPreview = document.getElementById('verificationPreview');
+    const emailDraftNote = document.getElementById('emailDraftNote');
+    const signupName = document.getElementById('signupName');
+    const signupEmail = document.getElementById('signupEmail');
+    const signupPassword = document.getElementById('signupPassword');
+    const signupPasswordConfirm = document.getElementById('signupPasswordConfirm');
+    const signupCode = document.getElementById('signupCode');
+
+    const dashboardGreeting = document.getElementById('dashboardGreeting');
+    const dashboardTracking = document.getElementById('dashboardTracking');
+    const dashboardApplicationNumber = document.getElementById('dashboardApplicationNumber');
+    const dashboardVisaNumber = document.getElementById('dashboardVisaNumber');
+    const completionNumber = document.getElementById('completionNumber');
+    const currentStepLabel = document.getElementById('currentStepLabel');
+    const currentStatusLabel = document.getElementById('currentStatusLabel');
+    const statusFlow = document.getElementById('statusFlow');
+
+    const applicationTracking = document.getElementById('applicationTracking');
+    const applicationNumberDisplay = document.getElementById('applicationNumberDisplay');
+    const applicantPhoto = document.getElementById('applicantPhoto');
+    const photoPlaceholder = document.getElementById('photoPlaceholder');
+    const applicantNameHeading = document.getElementById('applicantNameHeading');
+    const applicantProfileText = document.getElementById('applicantProfileText');
+    const pillCountry = document.getElementById('pillCountry');
+    const pillStatus = document.getElementById('pillStatus');
+
+    const form = document.getElementById('journeyForm');
+    const steps = Array.from(document.querySelectorAll('.step'));
+    const stepCounter = document.getElementById('stepCounter');
+    const stepTitleMini = document.getElementById('stepTitleMini');
+    const progressBar = document.getElementById('progressBar');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const reviewBox = document.getElementById('reviewBox');
+    const certificateBox = document.getElementById('certificateBox');
+    const finalReveal = document.getElementById('finalReveal');
+    const finalLetter = document.getElementById('finalLetter');
+    const photoInput = document.getElementById('photoInput');
+
+    const stepTitles = [
+      'Personal Details',
+      'Contact and Address',
+      'Occupation and Education',
+      'Journey and Declarations',
+      'Questions About Safeer',
+      'Signature and Review'
+    ];
+
+    const statusNames = [
+      'Account Created',
+      'Profile Started',
+      'Journey Details Added',
+      'Safeer Review Stage',
+      'Final Approval Issued'
+    ];
+
+    let currentStep = 0;
+    let currentUser = null;
+    let verificationCode = '';
+    let uploadedPhotoDataUrl = '';
+
+    function safeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, function(char) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+      });
+    }
+
+    function showSection(name) {
+      Object.values(sections).forEach(section => section.classList.remove('active'));
+      if (sections[name]) sections[name].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToAuth() { showSection('auth'); }
+
+    function scrollToOverview() {
+      const el = document.getElementById('overviewSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function switchAuth(mode) {
+      const signupMode = mode === 'signup';
+      signupTab.classList.toggle('active', signupMode);
+      loginTab.classList.toggle('active', !signupMode);
+      signupPane.classList.toggle('active', signupMode);
+      loginPane.classList.toggle('active', !signupMode);
+      hideErrors();
+    }
+
+    function hideErrors() {
+      authError.style.display = 'none';
+      authError.textContent = '';
+      loginError.style.display = 'none';
+      loginError.textContent = '';
+    }
+
+    function showAuthError(text) {
+      authError.style.display = 'block';
+      authError.textContent = text;
+    }
+
+    function showLoginError(text) {
+      loginError.style.display = 'block';
+      loginError.textContent = text;
+    }
+
+    function makeTrackingNumber() {
+      return 'RB-LJ-' + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function makeApplicationNumber() {
+      return 'APP-' + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function makeVisaNumber() {
+      return 'VISA-' + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function generateVerificationCode() {
+      hideErrors();
+      const email = signupEmail.value.trim();
+      const name = signupName.value.trim() || 'Robina';
+      if (!email) {
+        showAuthError('Please enter an email address first.');
+        return;
+      }
+      verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+      verificationPreview.classList.remove('hidden');
+      verificationPreview.innerHTML = '<strong>Your private verification code:</strong> ' + safeText(verificationCode) + '<br>This code can be used to finish the account setup in this browser.';
+      emailDraftNote.textContent = 'An email draft can be opened for ' + name + ' at ' + email + '.';
+    }
+
+    function buildVerificationBody(name, code) {
+      return [
+        'Hello ' + name + ',',
+        '',
+        'Your private verification code is: ' + code,
+        '',
+        'Use this code to continue your Love Journey application.',
+        '',
+        'This is part of a fictional romantic website experience prepared especially for you.',
+        '',
+        'With love,',
+        'Safeer'
+      ].join('\n');
+    }
+
+    function openEmailDraft() {
+      hideErrors();
+      const email = signupEmail.value.trim();
+      const name = signupName.value.trim() || 'Robina';
+      if (!email) {
+        showAuthError('Please enter an email address first.');
+        return;
+      }
+      if (!verificationCode) generateVerificationCode();
+      const subject = encodeURIComponent('Your private Love Journey verification code');
+      const body = encodeURIComponent(buildVerificationBody(name, verificationCode));
+      const url = 'mailto:' + encodeURIComponent(email) + '?subject=' + subject + '&body=' + body;
+      window.location.href = url;
+    }
+
+    async function copyVerificationMessage() {
+      hideErrors();
+      const email = signupEmail.value.trim();
+      const name = signupName.value.trim() || 'Robina';
+      if (!email) {
+        showAuthError('Please enter an email address first.');
+        return;
+      }
+      if (!verificationCode) generateVerificationCode();
+      const text = 'To: ' + email + '\nSubject: Your private Love Journey verification code\n\n' + buildVerificationBody(name, verificationCode);
+      try {
+        await navigator.clipboard.writeText(text);
+        emailDraftNote.textContent = 'Verification message copied successfully.';
+      } catch (err) {
+        showAuthError('Copy failed on this browser.');
+      }
+    }
+
+    function loadUser() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USER);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_APP);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAppData(data) {
+      localStorage.setItem(STORAGE_APP, JSON.stringify(data));
+    }
+
+    function createAccount() {
+      hideErrors();
+      const name = signupName.value.trim();
+      const email = signupEmail.value.trim().toLowerCase();
+      const password = signupPassword.value;
+      const password2 = signupPasswordConfirm.value;
+      const code = signupCode.value.trim();
+
+      if (!name || !email || !password || !password2) {
+        showAuthError('Please complete all account fields.');
+        return;
+      }
+      if (password !== password2) {
+        showAuthError('Passwords do not match.');
+        return;
+      }
+      if (!verificationCode || code !== verificationCode) {
+        showAuthError('Please enter the correct verification code.');
+        return;
+      }
+
+      const user = {
+        name,
+        email,
+        password,
+        tracking: makeTrackingNumber(),
+        createdAt: new Date().toISOString()
+      };
+      currentUser = user;
+      localStorage.setItem(STORAGE_USER, JSON.stringify(user));
+
+      const existing = loadAppData();
+      if (!existing) {
+        saveAppData({
+          tracking: user.tracking,
+          applicationNumber: makeApplicationNumber(),
+          visaNumber: '',
+          currentStep: 0,
+          status: 'Draft',
+          completed: false,
+          formValues: {},
+          photoDataUrl: '',
+          signatureDataUrl: ''
+        });
+      }
+      loadDashboard();
+      showSection('dashboard');
+    }
+
+    function login() {
+      hideErrors();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const savedUser = loadUser();
+      if (!savedUser) {
+        showLoginError('No saved account was found in this browser. Please create one first.');
+        return;
+      }
+      if (savedUser.email !== email || savedUser.password !== password) {
+        showLoginError('Invalid email or password.');
+        return;
+      }
+      currentUser = savedUser;
+      loadDashboard();
+      showSection('dashboard');
+    }
+
+    function completionPercent(stepIndex) {
+      return Math.round(((stepIndex + 1) / steps.length) * 100);
+    }
+
+    function loadDashboard() {
+      currentUser = currentUser || loadUser();
+      const appData = loadAppData() || {
+        tracking: currentUser ? currentUser.tracking : makeTrackingNumber(),
+        applicationNumber: makeApplicationNumber(),
+        visaNumber: '',
+        currentStep: 0,
+        status: 'Draft',
+        completed: false,
+        formValues: {},
+        photoDataUrl: '',
+        signatureDataUrl: ''
+      };
+
+      dashboardGreeting.textContent = 'Welcome back, ' + (currentUser ? currentUser.name.split(' ')[0] : 'Robina');
+      dashboardTracking.textContent = appData.tracking;
+      dashboardApplicationNumber.textContent = appData.applicationNumber || 'APP-PENDING';
+      dashboardVisaNumber.textContent = appData.visaNumber || 'PENDING';
+      completionNumber.textContent = appData.completed ? '100%' : completionPercent(appData.currentStep) + '%';
+      currentStepLabel.textContent = 'Step ' + (appData.currentStep + 1);
+      currentStatusLabel.textContent = appData.completed ? 'Approved' : appData.status;
+      renderStatusFlow(appData);
+    }
+
+    function renderStatusFlow(appData) {
+      const stageIndex = appData.completed ? 4 : appData.currentStep === 0 ? 1 : appData.currentStep < 4 ? 2 : 3;
+      statusFlow.innerHTML = statusNames.map(function(name, index) {
+        const done = index < stageIndex;
+        const active = index === stageIndex;
+        return '<div class="status-card ' + (done ? 'done-status' : '') + ' ' + (active ? 'active-status' : '') + '">' +
+          '<div class="status-dot"></div>' +
+          '<strong>' + safeText(name) + '</strong>' +
+          '<div class="muted">' + (done ? 'Completed' : active ? 'Current' : 'Pending') + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function openApplication() {
+      const appData = loadAppData();
+      if (!appData) return;
+      currentStep = Number(appData.currentStep) || 0;
+      applicationTracking.textContent = appData.tracking;
+      applicationNumberDisplay.textContent = appData.applicationNumber || 'APP-PENDING';
+      populateForm(appData.formValues || {});
+      uploadedPhotoDataUrl = appData.photoDataUrl || '';
+      updatePhotoPreview(uploadedPhotoDataUrl);
+      restoreSignature(appData.signatureDataUrl || '');
+      updateApplicationUI();
+      showSection('application');
+    }
+
+    function populateForm(values) {
+      Array.from(form.elements).forEach(function(el) {
+        if (!el.name || el.type === 'file') return;
+        if (Object.prototype.hasOwnProperty.call(values, el.name)) {
+          el.value = values[el.name];
+        }
+      });
+      updateApplicantProfile();
+      ['care','looks','trust','special'].forEach(updateRange);
+    }
+
+    function collectFormValues() {
+      const values = {};
+      Array.from(form.elements).forEach(function(el) {
+        if (!el.name || el.type === 'file') return;
+        values[el.name] = el.value;
+      });
+      return values;
+    }
+
+    function saveProgress(showNotice) {
+      const data = loadAppData() || {
+        tracking: currentUser ? currentUser.tracking : makeTrackingNumber(),
+        applicationNumber: makeApplicationNumber(),
+        visaNumber: ''
+      };
+      data.currentStep = currentStep;
+      data.status = currentStep >= 4 ? 'Safeer Review Stage' : currentStep >= 2 ? 'Journey Details Added' : 'Profile Started';
+      data.completed = false;
+      data.formValues = collectFormValues();
+      data.photoDataUrl = uploadedPhotoDataUrl || '';
+      data.signatureDataUrl = getSignatureData();
+      if (!data.tracking) data.tracking = makeTrackingNumber();
+      if (!data.applicationNumber) data.applicationNumber = makeApplicationNumber();
+      if (!Object.prototype.hasOwnProperty.call(data, 'visaNumber')) data.visaNumber = '';
+      saveAppData(data);
+      updateApplicantProfile();
+      if (showNotice) alert('Progress saved in this browser.');
+    }
+
+    function resetProgress(showAlert = true) {
+      const user = loadUser();
+      const newData = {
+        tracking: user ? user.tracking : makeTrackingNumber(),
+        applicationNumber: makeApplicationNumber(),
+        visaNumber: '',
+        currentStep: 0,
+        status: 'Draft',
+        completed: false,
+        formValues: {},
+        photoDataUrl: '',
+        signatureDataUrl: ''
+      };
+      saveAppData(newData);
+      form.reset();
+      uploadedPhotoDataUrl = '';
+      updatePhotoPreview('');
+      clearSignature();
+      currentStep = 0;
+      updateApplicationUI();
+      loadDashboard();
+      if (showAlert) alert('Saved progress reset.');
+    }
+
+    function validateCurrentStep() {
+      const inputs = steps[currentStep].querySelectorAll('input, select, textarea');
+      for (const input of inputs) {
+        if (input.type === 'file' || input.type === 'range') continue;
+        if (!input.checkValidity()) {
+          input.reportValidity();
+          return false;
+        }
+      }
+      const stepElement = steps[currentStep];
+      if (stepElement && stepElement.dataset.step === '4') {
+        const requiredAreas = stepElement.querySelectorAll('textarea');
+        for (const area of requiredAreas) {
+          if (!area.value.trim()) {
+            area.reportValidity();
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function changeStep(direction) {
+      if (direction === 1 && !validateCurrentStep()) return;
+      if (currentStep === steps.length - 1 && direction === 1) {
+        submitApplication();
+        return;
+      }
+      currentStep += direction;
+      if (currentStep < 0) currentStep = 0;
+      if (currentStep > steps.length - 1) currentStep = steps.length - 1;
+      saveProgress(false);
+      updateApplicationUI();
+    }
+
+    function updateApplicationUI() {
+      steps.forEach(function(step, index) {
+        step.classList.toggle('active', index === currentStep);
+      });
+      stepCounter.textContent = 'Step ' + (currentStep + 1) + ' of ' + steps.length;
+      stepTitleMini.textContent = stepTitles[currentStep];
+      progressBar.style.width = (((currentStep + 1) / steps.length) * 100) + '%';
+      backBtn.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+      nextBtn.textContent = currentStep === steps.length - 1 ? 'Submit Application' : 'Next';
+      updateApplicantProfile();
+      if (currentStep === steps.length - 1) fillReview();
+    }
+
+    function updateApplicantProfile() {
+      const values = collectFormValues();
+      const fullName = [values.firstName || '', values.lastName || ''].join(' ').trim();
+      applicantNameHeading.textContent = fullName || 'Applicant Profile';
+      const infoParts = [];
+      if (values.nationality) infoParts.push('Nationality: ' + values.nationality);
+      if (values.birthPlace) infoParts.push('Birth Place: ' + values.birthPlace);
+      if (values.occupation) infoParts.push('Occupation: ' + values.occupation);
+      applicantProfileText.textContent = infoParts.length ? infoParts.join(' • ') : 'No applicant details yet. Upload a photo and begin the form to build the profile card.';
+      pillCountry.textContent = 'Destination: ' + (values.destination || 'Switzerland');
+      pillStatus.textContent = 'Status: ' + (currentStep >= 5 ? 'Final Review' : currentStep >= 4 ? 'Safeer Review' : currentStep >= 2 ? 'In Progress' : 'Draft');
+    }
+
+    function fillReview() {
+      const values = collectFormValues();
+      reviewBox.innerHTML = [
+        '<strong>Application Summary</strong><br><br>',
+        '<strong>Applicant:</strong> ' + safeText(([values.firstName || '', values.lastName || ''].join(' ').trim()) || '-') + '<br>',
+        '<strong>Nationality:</strong> ' + safeText(values.nationality || '-') + '<br>',
+        '<strong>Email:</strong> ' + safeText(values.email || '-') + '<br>',
+        '<strong>Occupation:</strong> ' + safeText(values.occupation || '-') + '<br>',
+        '<strong>Journey Purpose:</strong> ' + safeText(values.purpose || '-') + '<br>',
+        '<strong>Journey Dates:</strong> ' + safeText((values.entryDate || '-') + ' to ' + (values.exitDate || '-')) + '<br>',
+        '<strong>Accommodation:</strong> ' + safeText(values.accommodation || '-') + '<br>',
+        '<strong>Safeer Caring Rating:</strong> ' + safeText(values.careRating || '-') + ' / 10<br>',
+        '<strong>Safeer Trust Rating:</strong> ' + safeText(values.trustRating || '-') + ' / 10<br>',
+        '<strong>Place and Date:</strong> ' + safeText((values.signPlace || '-') + ' , ' + (values.signDate || '-'))
+      ].join('');
+    }
+
+    function submitApplication() {
+      saveProgress(false);
+      showSection('processing');
+      setTimeout(function() {
+        const appData = loadAppData() || {};
+        appData.currentStep = 5;
+        appData.status = 'Final Approval Issued';
+        appData.completed = true;
+        if (!appData.applicationNumber) appData.applicationNumber = makeApplicationNumber();
+        if (!appData.visaNumber) appData.visaNumber = makeVisaNumber();
+        appData.formValues = collectFormValues();
+        appData.photoDataUrl = uploadedPhotoDataUrl || '';
+        appData.signatureDataUrl = getSignatureData();
+        saveAppData(appData);
+        renderCertificate();
+        renderFinalLetter();
+        loadDashboard();
+        showSection('result');
+      }, 2600);
+    }
+
+    function updatePhotoPreview(dataUrl) {
+      if (dataUrl) {
+        applicantPhoto.src = dataUrl;
+        applicantPhoto.classList.remove('hidden');
+        photoPlaceholder.classList.add('hidden');
+      } else {
+        applicantPhoto.src = '';
+        applicantPhoto.classList.add('hidden');
+        photoPlaceholder.classList.remove('hidden');
+      }
+    }
+
+    photoInput.addEventListener('change', function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPhotoDataUrl = e.target.result;
+        updatePhotoPreview(uploadedPhotoDataUrl);
+        saveProgress(false);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function updateRange(prefix) {
+      const input = document.getElementById(prefix + 'Rating');
+      const valueBox = document.getElementById(prefix + 'Value');
+      const heartBox = document.getElementById(prefix + 'Hearts');
+      if (!input || !valueBox || !heartBox) return;
+      const value = Number(input.value || 1);
+      valueBox.textContent = String(value);
+      if (value >= 9) heartBox.textContent = '❤ ❤ ❤ ❤ ❤';
+      else if (value >= 7) heartBox.textContent = '❤ ❤ ❤';
+      else if (value >= 5) heartBox.textContent = '❤';
+      else heartBox.textContent = '';
+      saveProgress(false);
+    }
+
+    function certItem(label, value) {
+      return '<div class="cert-item"><strong>' + safeText(label) + '</strong>' + safeText(value) + '</div>';
+    }
+
+    function responseItem(label, value, long = false) {
+      return '<div class="response-item ' + (long ? 'long' : '') + '"><strong>' + safeText(label) + '</strong>' + safeText(value) + '</div>';
+    }
+
+    function buildQrMarkup(seed) {
+      let out = '<div class="qr-grid">';
+      for (let i = 0; i < 64; i++) {
+        const on = ((i * 7 + seed.length * 3 + seed.charCodeAt(i % seed.length || 0)) % 5) < 2;
+        out += '<span class="' + (on ? 'on' : '') + '"></span>';
+      }
+      out += '</div>';
+      return out;
+    }
+
+    function renderCertificate() {
+      const appData = loadAppData() || {};
+      const values = appData.formValues || {};
+      const fullName = ([values.firstName || '', values.lastName || ''].join(' ').trim()) || 'Robina Mahmood';
+      const tracking = appData.tracking || 'RB-LJ-000000';
+      const applicationNumber = appData.applicationNumber || 'APP-PENDING';
+      const visaNumber = appData.visaNumber || 'PENDING';
+      const issueDate = values.signDate || new Date().toISOString().slice(0, 10);
+      const photoMarkup = appData.photoDataUrl
+        ? '<img class="mini-photo" src="' + safeText(appData.photoDataUrl) + '" alt="Applicant photo" />'
+        : '<div class="soft-card">No applicant photo uploaded</div>';
+
+      certificateBox.innerHTML = [
+        '<div class="certificate-head">',
+          '<div class="tracking-chip"><strong>Document Class:</strong> Premium Private Approval File</div>',
+          '<div>',
+            '<div class="eyebrow">Decorative Approval File</div>',
+            '<h2 style="margin-bottom:8px;">Robina Love Journey Approval Certificate</h2>',
+            '<div class="muted">Reference Number: ' + safeText(tracking) + '</div>',
+            '<div class="muted" style="margin-top:6px;">Application Number: ' + safeText(applicationNumber) + '</div>',
+            '<div class="muted" style="margin-top:6px;">Visa Number: ' + safeText(visaNumber) + '</div>',
+          '</div>',
+          '<div class="seal-approved">APPROVED</div>',
+        '</div>',
+        '<div class="certificate-grid">',
+          '<div>',
+            '<div class="certificate-details">',
+              certItem('Applicant Name', fullName),
+              certItem('Nationality', values.nationality || '-'),
+              certItem('Date of Birth', values.dob || '-'),
+              certItem('Place of Birth', values.birthPlace || '-'),
+              certItem('Journey Purpose', values.purpose || '-'),
+              certItem('Destination', values.destination || 'Switzerland'),
+              certItem('Entry Date', values.entryDate || '-'),
+              certItem('Exit Date', values.exitDate || '-'),
+              certItem('Length of Stay', values.stayLength || '-'),
+              certItem('Accommodation', values.accommodation || '-'),
+              certItem('Safeer Special Rating', (values.specialRating || '-') + ' / 10'),
+              certItem('Trust Rating', (values.trustRating || '-') + ' / 10'),
+              certItem('Care Rating', (values.careRating || '-') + ' / 10'),
+              certItem('Looks Rating', (values.looksRating || '-') + ' / 10'),
+            '</div>',
+            '<div class="gold-stamp">AUTHORIZED FOR UNLIMITED EMOTIONAL ENTRY</div>',
+          '</div>',
+          '<div class="cert-side">',
+            photoMarkup,
+            '<div class="qr-box"><strong>Verification Mark</strong><div class="muted">Decorative private reference grid</div>' + buildQrMarkup(tracking) + '</div>',
+            '<div class="soft-card"><strong>Issued By</strong><div class="muted">Safeer Private Journey Office</div><div class="muted" style="margin-top:8px;">Jurisdiction: Switzerland and Safeers Heart</div><div class="muted" style="margin-top:8px;">Issue Date: ' + safeText(issueDate) + '</div><div class="muted" style="margin-top:8px;">Approval Officer: Safeer</div></div>',
+          '</div>',
+        '</div>',
+        '<div class="full-response-box">',
+          '<h3>Complete Submitted Responses</h3>',
+          '<div class="response-grid">',
+            responseItem('Father Name', values.fatherName || '-'),
+            responseItem('Mother Name', values.motherName || '-'),
+            responseItem('Address', values.address || '-', true),
+            responseItem('Phone', values.phone || '-'),
+            responseItem('Email', values.email || '-'),
+            responseItem('Occupation', values.occupation || '-'),
+            responseItem('Employer or School', values.institution || '-'),
+            responseItem('Employer or School Address', values.institutionAddress || '-', true),
+            responseItem('Monthly Income', values.income || '-'),
+            responseItem('Purpose of Travel', values.purpose || '-'),
+            responseItem('Deported Before', values.deported || '-'),
+            responseItem('Criminal Convictions', values.criminal || '-'),
+            responseItem('Illegal Stay', values.illegalStay || '-'),
+            responseItem('Health Declaration', values.health || '-'),
+            responseItem('Care Comment', values.careComment || '-', true),
+            responseItem('Looks Comment', values.looksComment || '-', true),
+            responseItem('Trust Comment', values.trustComment || '-', true),
+            responseItem('Special Comment', values.specialComment || '-', true),
+            responseItem('First Memory of Safeer', values.firstMemory || '-', true),
+            responseItem('What do you see in him', values.whatSee || '-', true),
+            responseItem('Why do you love him', values.whyLove || '-', true),
+            responseItem('First 10 Minutes Together', values.firstTenMinutes || '-', true),
+            responseItem('What makes him different', values.different || '-', true),
+            responseItem('Place of Signature', values.signPlace || '-'),
+            responseItem('Signature Date', values.signDate || '-'),
+            responseItem('Additional Message', values.finalMessage || '-', true),
+          '</div>',
+        '</div>',
+        '<div class="note" style="margin-top:20px;">This certificate is decorative and fictional. It is prepared only for a private romantic experience and has no real travel, immigration, or identity validity.</div>'
+      ].join('');
+    }
+
+    function renderFinalLetter() {
+      const appData = loadAppData() || {};
+      const values = appData.formValues || {};
+      const firstName = values.firstName || 'Robina';
+      finalLetter.innerHTML = [
+        '<h3>A private message for ' + safeText(firstName) + '</h3>',
+        '<p>My beautiful ' + safeText(firstName) + ',</p>',
+        '<p>This entire journey was never about any real document. It was about making something special that feels elegant, thoughtful, and only yours.</p>',
+        '<p>Every step in this little world was meant to say one thing in a different way: you are important to me, you are deeply loved, and you deserve something made with care.</p>',
+        '<p>So if this application ends with one final approval, then let it be this: approved for my attention, approved for my softness, approved for my effort, and approved for a place that is already yours in my heart.</p>',
+        '<p>Forever yours,<br>Safeer</p>'
+      ].join('');
+    }
+
+    function toggleFinalLetter() {
+      finalReveal.classList.toggle('active');
+    }
+
+    function returnToDashboard() {
+      loadDashboard();
+      showSection('dashboard');
+    }
+
+    const signatureCanvas = document.getElementById('signatureCanvas');
+    const ctx = signatureCanvas.getContext('2d');
+    let drawing = false;
+
+    function resizeSignatureCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = signatureCanvas.getBoundingClientRect();
+      signatureCanvas.width = rect.width * ratio;
+      signatureCanvas.height = rect.height * ratio;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ffffff';
+    }
+
+    function getSignatureData() {
+      return signatureCanvas.toDataURL('image/png');
+    }
+
+    function restoreSignature(dataUrl) {
+      resizeSignatureCanvas();
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = function() {
+        const ratio = window.devicePixelRatio || 1;
+        ctx.drawImage(img, 0, 0, signatureCanvas.width / ratio, signatureCanvas.height / ratio);
+      };
+      img.src = dataUrl;
+    }
+
+    function clearSignature() {
+      const ratio = window.devicePixelRatio || 1;
+      ctx.clearRect(0, 0, signatureCanvas.width / ratio, signatureCanvas.height / ratio);
+      saveProgress(false);
+    }
+
+    function insertTypedSignature() {
+      clearSignature();
+      const first = form.elements.firstName.value;
+      const last = form.elements.lastName.value;
+      const name = ([first || '', last || ''].join(' ').trim()) || 'Robina Mahmood';
+      ctx.font = '36px cursive';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(name, 16, 110);
+      saveProgress(false);
+    }
+
+    function getPointerPosition(event) {
+      const rect = signatureCanvas.getBoundingClientRect();
+      const point = event.touches ? event.touches[0] : event;
+      return { x: point.clientX - rect.left, y: point.clientY - rect.top };
+    }
+
+    function startDraw(event) {
+      drawing = true;
+      const p = getPointerPosition(event);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      event.preventDefault();
+    }
+
+    function draw(event) {
+      if (!drawing) return;
+      const p = getPointerPosition(event);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      event.preventDefault();
+    }
+
+    function stopDraw() {
+      if (drawing) saveProgress(false);
+      drawing = false;
+    }
+
+    signatureCanvas.addEventListener('mousedown', startDraw);
+    signatureCanvas.addEventListener('mousemove', draw);
+    signatureCanvas.addEventListener('mouseup', stopDraw);
+    signatureCanvas.addEventListener('mouseleave', stopDraw);
+    signatureCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    signatureCanvas.addEventListener('touchmove', draw, { passive: false });
+    signatureCanvas.addEventListener('touchend', stopDraw);
+    window.addEventListener('resize', function() {
+      const current = getSignatureData();
+      restoreSignature(current);
+    });
+
+    function buildStars() {
+      const starWrap = document.getElementById('stars');
+      let html = '';
+      for (let i = 0; i < 50; i++) {
+        const size = Math.random() * 3 + 1;
+        const left = Math.random() * 100;
+        const top = Math.random() * 100;
+        const opacity = Math.random() * 0.7 + 0.2;
+        html += '<span style="position:absolute;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:rgba(255,255,255,' + opacity + ');left:' + left + '%;top:' + top + '%;"></span>';
+      }
+      starWrap.innerHTML = html;
+    }
+
+    function buildHearts() {
+      const heartWrap = document.getElementById('hearts');
+      let html = '';
+      for (let i = 0; i < 8; i++) {
+        const left = 8 + (i * 11);
+        const delay = i * 1.2;
+        html += '<span style="position:absolute;left:' + left + '%;bottom:-40px;font-size:' + (16 + Math.random() * 14) + 'px;opacity:0.12;animation:floatHeart 11s linear ' + delay + 's infinite;">❤</span>';
+      }
+      const style = document.createElement('style');
+      style.textContent = '@keyframes floatHeart{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.12}100%{transform:translateY(-120vh) translateX(20px);opacity:0}}';
+      document.head.appendChild(style);
+      heartWrap.innerHTML = html;
+    }
+
+    function autoSaveOnInput() {
+      form.addEventListener('input', function(event) {
+        if (event.target && event.target.name) {
+          updateApplicantProfile();
+          if (currentStep === steps.length - 1) fillReview();
+          saveProgress(false);
+        }
+      });
+      form.addEventListener('change', function(event) {
+        if (event.target && event.target.name && currentStep === steps.length - 1) fillReview();
+      });
+    }
+
+    function boot() {
+      buildStars();
+      buildHearts();
+      resizeSignatureCanvas();
+      ['care','looks','trust','special'].forEach(updateRange);
+      autoSaveOnInput();
+      currentUser = loadUser();
+      if (currentUser) loadDashboard();
+    }
+
+    function runTests() {
+      console.assert(makeTrackingNumber().startsWith('RB-LJ-'), 'Tracking number should start with RB-LJ-');
+      console.assert(makeApplicationNumber().startsWith('APP-'), 'Application number should start with APP-');
+      console.assert(makeVisaNumber().startsWith('VISA-'), 'Visa number should start with VISA-');
+      console.assert(buildVerificationBody('Robina', '123456').includes('123456'), 'Verification body should include the code');
+      console.assert(encodeURIComponent('Line 1\nLine 2').includes('%0A'), 'New lines must be encoded in mail body');
+      console.assert(safeText('<tag>') === '&lt;tag&gt;', 'safeText should escape HTML');
+      console.assert(completionPercent(0) > 0, 'Completion percent should be positive for first step');
+    }
+
+    runTests();
+    boot();
+  </script>
+</body>
+</html>
